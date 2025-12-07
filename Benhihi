@@ -1,0 +1,214 @@
+-- Khởi tạo ScreenGui và các thành phần cơ bản cho menu UI 
+ 
+local Player = game.Players.LocalPlayer 
+local PlayerGui = Player:WaitForChild("PlayerGui") 
+ 
+local ScreenGui = Instance.new("ScreenGui") 
+ScreenGui.Name = "RedzUIMenu" 
+ScreenGui.Parent = PlayerGui 
+ 
+-- Tạo Frame chính cho menu 
+local MainFrame = Instance.new("Frame") 
+MainFrame.Name = "MainFrame" 
+MainFrame.Size = UDim2.new(0.3, 0, 0.5, 0) -- Kích thước 30% chiều rộng, 50% chiều cao màn hình 
+MainFrame.Position = UDim2.new(0.35, 0, 0.25, 0) -- Đặt ở giữa màn hình (offset 35% từ trái, 25% từ trên) 
+MainFrame.BackgroundColor3 = Color3.fromRGB(170, 0, 0) -- Màu đỏ đặc trưng 
+MainFrame.BorderColor3 = Color3.fromRGB(85, 0, 0) -- Viền đỏ đậm 
+MainFrame.BorderSizePixel = 2 
+MainFrame.Draggable = true -- Cho phép kéo menu 
+MainFrame.Active = true -- Cho phép tương tác 
+MainFrame.Parent = ScreenGui 
+ 
+-- Tạo tiêu đề menu 
+local TitleLabel = Instance.new("TextLabel") 
+TitleLabel.Name = "TitleLabel" 
+TitleLabel.Size = UDim2.new(1, 0, 0.1, 0) -- Chiếm toàn bộ chiều rộng, 10% chiều cao của MainFrame 
+TitleLabel.Position = UDim2.new(0, 0, 0, 0) 
+TitleLabel.BackgroundColor3 = Color3.fromRGB(200, 0, 0) -- Màu đỏ sáng hơn cho tiêu đề 
+TitleLabel.Text = "REDZ UI MENU" 
+TitleLabel.Font = Enum.Font.SourceSansBold 
+TitleLabel.TextSize = 24 
+TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255) -- Chữ trắng 
+TitleLabel.TextScaled = true 
+TitleLabel.Parent = MainFrame 
+ 
+-- Nút đóng menu 
+local CloseButton = Instance.new("TextButton") 
+CloseButton.Name = "CloseButton" 
+CloseButton.Size = UDim2.new(0.1, 0, 1, 0) 
+CloseButton.Position = UDim2.new(0.9, 0, 0, 0) 
+CloseButton.BackgroundColor3 = Color3.fromRGB(255, 0, 0) -- Nút đóng màu đỏ tươi 
+CloseButton.Text = "X" 
+CloseButton.Font = Enum.Font.SourceSansBold 
+CloseButton.TextSize = 20 
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255) 
+CloseButton.TextScaled = true 
+CloseButton.Parent = TitleLabel 
+ 
+CloseButton.MouseButton1Click:Connect(function() 
+    ScreenGui.Enabled = false -- Ẩn toàn bộ ScreenGui 
+end) 
+ 
+-- Tạo một ScrollingFrame để chứa các nút chức năng 
+local OptionsFrame = Instance.new("ScrollingFrame") 
+OptionsFrame.Name = "OptionsFrame" 
+OptionsFrame.Size = UDim2.new(1, 0, 0.9, 0) -- Chiếm phần còn lại của MainFrame 
+OptionsFrame.Position = UDim2.new(0, 0, 0.1, 0) -- Đặt ngay dưới tiêu đề 
+OptionsFrame.BackgroundColor3 = Color3.fromRGB(130, 0, 0) -- Màu đỏ sẫm hơn cho phần nội dung 
+OptionsFrame.BorderSizePixel = 0 
+OptionsFrame.CanvasSize = UDim2.new(0, 0, 0, 0) -- Sẽ được điều chỉnh khi thêm nội dung 
+OptionsFrame.ScrollBarThickness = 6 
+OptionsFrame.Parent = MainFrame 
+ 
+-- Thêm UIListLayout để tự động sắp xếp các nút 
+local ListLayout = Instance.new("UIListLayout") 
+ListLayout.Name = "ListLayout" 
+ListLayout.FillDirection = Enum.FillDirection.Vertical 
+ListLayout.Padding = UDim.new(0, 5) -- Khoảng cách giữa các mục 
+ListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center 
+ListLayout.VerticalAlignment = Enum.VerticalAlignment.Top 
+ListLayout.Parent = OptionsFrame 
+ 
+-- Hàm tạo nút chức năng 
+local function createMenuButton(text, callback) 
+    local Button = Instance.new("TextButton") 
+    Button.Name = text:gsub(" ", "") .. "Button" 
+    Button.Size = UDim2.new(0.9, 0, 0, 40) -- Kích thước nút, 90% chiều rộng OptionsFrame, cao 40 pixel 
+    Button.BackgroundColor3 = Color3.fromRGB(220, 0, 0) -- Màu đỏ cho nút 
+    Button.Text = text 
+    Button.Font = Enum.Font.SourceSansBold 
+    Button.TextSize = 18 
+    Button.TextColor3 = Color3.fromRGB(255, 255, 255) 
+    Button.TextScaled = true 
+    Button.TextWrap = true 
+    Button.Parent = OptionsFrame 
+ 
+    Button.MouseButton1Click:Connect(callback) 
+ 
+    -- Hiệu ứng khi rê chuột qua 
+    Button.MouseEnter:Connect(function() 
+        Button.BackgroundColor3 = Color3.fromRGB(255, 50, 50) 
+    end) 
+    Button.MouseLeave:Connect(function() 
+        Button.BackgroundColor3 = Color3.fromRGB(220, 0, 0) 
+    end) 
+ 
+    return Button 
+end 
+ 
+-- Thêm các nút chức năng mẫu 
+local function enableGodMode() 
+    print("Kích hoạt chế độ God Mode!") 
+    -- Ví dụ: script cho chế độ God Mode 
+    if Player.Character then 
+        Player.Character.Humanoid.MaxHealth = math.huge 
+        Player.Character.Humanoid.Health = math.huge 
+    end 
+end 
+ 
+local function teleportToSpawn() 
+    print("Dịch chuyển về điểm xuất phát!") 
+    -- Ví dụ: script dịch chuyển 
+    if Player.Character and game.Workspace:FindFirstChild("SpawnLocation") then 
+        Player.Character:SetPrimaryPartCFrame(game.Workspace.SpawnLocation.CFrame) 
+    end 
+end 
+ 
+local function giveMoney() 
+    print("Thêm tiền!") 
+    -- Ví dụ: script thêm tiền (giả định có hệ thống tiền tệ) 
+    -- game.ServerStorage.MoneyService:AddMoney(Player, 1000) 
+end 
+ 
+local function toggleFly() 
+    print("Bật/tắt chế độ bay!") 
+    -- Ví dụ: script bay 
+    -- local flyScript = Player.PlayerScripts:FindFirstChild("FlyScript") 
+    -- if flyScript then 
+    --     flyScript.Disabled = not flyScript.Disabled 
+    -- else 
+    --     -- Tạo và thêm script bay nếu chưa có 
+    -- end 
+end 
+ 
+local function showMessageBox() 
+    print("Hiển thị hộp thoại thông báo!") 
+    -- Ví dụ: tạo một hộp thoại thông báo đơn giản 
+    local MessageBox = Instance.new("Frame") 
+    MessageBox.Size = UDim2.new(0.4, 0, 0.2, 0) 
+    MessageBox.Position = UDim2.new(0.3, 0, 0.4, 0) 
+    MessageBox.BackgroundColor3 = Color3.fromRGB(255, 100, 100) 
+    MessageBox.BorderColor3 = Color3.fromRGB(150, 0, 0) 
+    MessageBox.BorderSizePixel = 2 
+    MessageBox.Parent = ScreenGui 
+ 
+    local MsgLabel = Instance.new("TextLabel") 
+    MsgLabel.Size = UDim2.new(1, 0, 0.7, 0) 
+    MsgLabel.Position = UDim2.new(0, 0, 0, 0) 
+    MsgLabel.BackgroundColor3 = Color3.fromRGB(255, 100, 100) 
+    MsgLabel.Text = "Đây là một thông báo từ Redz UI!" 
+    MsgLabel.Font = Enum.Font.SourceSans 
+    MsgLabel.TextSize = 18 
+    MsgLabel.TextColor3 = Color3.fromRGB(255, 255, 255) 
+    MsgLabel.TextScaled = true 
+    MsgLabel.TextWrap = true 
+    MsgLabel.Parent = MessageBox 
+ 
+    local OKButton = Instance.new("TextButton") 
+    OKButton.Size = UDim2.new(0.4, 0, 0.25, 0) 
+    OKButton.Position = UDim2.new(0.3, 0, 0.75, 0) 
+    OKButton.BackgroundColor3 = Color3.fromRGB(200, 0, 0) 
+    OKButton.Text = "OK" 
+    OKButton.Font = Enum.Font.SourceSansBold 
+    OKButton.TextSize = 16 
+    OKButton.TextColor3 = Color3.fromRGB(255, 255, 255) 
+    OKButton.Parent = MessageBox 
+ 
+    OKButton.MouseButton1Click:Connect(function() 
+        MessageBox:Destroy() 
+    end) 
+ 
+    -- Tự động hủy sau 5 giây nếu không nhấn OK 
+    delay(5, function() 
+        if MessageBox and MessageBox.Parent then 
+            MessageBox:Destroy() 
+        end 
+    end) 
+end 
+ 
+ 
+createMenuButton("God Mode", enableGodMode) 
+createMenuButton("Teleport to Spawn", teleportToSpawn) 
+createMenuButton("Give Money", giveMoney) 
+createMenuButton("Toggle Fly", toggleFly) 
+createMenuButton("Show Message Box", showMessageBox) 
+ 
+-- Điều chỉnh CanvasSize của ScrollingFrame sau khi thêm các nút 
+local contentHeight = ListLayout.AbsoluteContentSize.Y 
+OptionsFrame.CanvasSize = UDim2.new(0, 0, 0, contentHeight + ListLayout.Padding.Offset) 
+ 
+-- Bật/tắt menu bằng một nút (ví dụ: phím 'M') 
+local ToggleButton = Instance.new("TextButton") 
+ToggleButton.Name = "ToggleMenuButton" 
+ToggleButton.Size = UDim2.new(0.1, 0, 0.05, 0) 
+ToggleButton.Position = UDim2.new(0.01, 0, 0.01, 0) -- Góc trên bên trái 
+ToggleButton.BackgroundColor3 = Color3.fromRGB(150, 0, 0) 
+ToggleButton.Text = "Toggle Menu" 
+ToggleButton.Font = Enum.Font.SourceSansBold 
+ToggleButton.TextSize = 16 
+ToggleButton.TextColor3 = Color3.fromRGB(255, 255, 255) 
+ToggleButton.Parent = PlayerGui 
+ 
+ToggleButton.MouseButton1Click:Connect(function() 
+    ScreenGui.Enabled = not ScreenGui.Enabled 
+end) 
+ 
+-- Để menu ban đầu ẩn 
+ScreenGui.Enabled = false 
+ 
+-- Bạn có thể thêm các chức năng khác như: 
+-- - Slider cho tốc độ di chuyển, nhảy 
+-- - Checkbox cho chế độ không va chạm (noclip) 
+-- - Textbox để nhập lệnh 
+-- - Tabbed UI nếu có nhiều nhóm chức năng 
+
